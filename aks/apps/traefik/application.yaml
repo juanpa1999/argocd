@@ -13,7 +13,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "-3"
 spec:
-  project: default
+  project: platform
   sources:
     - repoURL: https://traefik.github.io/charts
       chart: traefik
@@ -34,6 +34,5 @@ spec:
       prune: true
       selfHeal: true
     syncOptions:
-      - CreateNamespace=true
       # CRDs traefik.io grandes: mismo motivo que cert-manager / external-secrets.
       - ServerSideApply=true

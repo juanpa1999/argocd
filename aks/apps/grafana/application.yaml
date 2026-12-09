@@ -2,10 +2,10 @@
 # grafana/grafana está deprecado) + overrides de ./values.yaml.
 # Wave 5: después de Prometheus (su datasource).
 #
-# Namespace "app" (no "monitoring") a propósito: el password de admin sale de
-# Key Vault vía External Secrets, y el único SecretStore federado
-# (azure-keyvault + SA eso-keyvault) vive en "app". Moverlo a "monitoring"
-# requiere otro federated credential en terraform/azure/application.
+# Namespace "monitoring", con el resto del stack de observabilidad. El password de
+# admin sale de Key Vault vía External Secrets usando el SecretStore azure-keyvault
+# que crea monitoring-secrets (wave 4) con el SA eso-keyvault, federado por
+# azurerm_federated_identity_credential.eso_monitoring (terraform/azure/application).
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -14,7 +14,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "5"
 spec:
-  project: default
+  project: monitoring
   sources:
     - repoURL: https://grafana-community.github.io/helm-charts
       chart: grafana
@@ -28,10 +28,8 @@ spec:
       ref: values
   destination:
     server: https://kubernetes.default.svc
-    namespace: app
+    namespace: monitoring
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
-    syncOptions:
-      - CreateNamespace=true

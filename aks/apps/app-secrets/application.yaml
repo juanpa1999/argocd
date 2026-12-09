@@ -20,11 +20,11 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "-2"
 spec:
-  project: default
+  project: apps
   sources:
     - repoURL: https://juanpa1999.github.io/helm-chart
       chart: app-secrets
-      targetRevision: 0.1.0
+      targetRevision: 0.2.0
       helm:
         releaseName: app-secrets
         valueFiles:
@@ -41,7 +41,6 @@ spec:
       prune: true
       selfHeal: true
     syncOptions:
-      - CreateNamespace=true
       # Por si el dry-run corre antes de que existan las CRDs de ESO.
       - SkipDryRunOnMissingResource=true
       # Server-side diff: ignora los campos que el CRD rellena por defecto (sin drift).

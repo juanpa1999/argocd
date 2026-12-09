@@ -13,7 +13,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "-3"
 spec:
-  project: default
+  project: platform
   sources:
     - repoURL: https://charts.jetstack.io
       chart: cert-manager
@@ -34,6 +34,5 @@ spec:
       prune: true
       selfHeal: true
     syncOptions:
-      - CreateNamespace=true
       # Las CRDs superan el límite de 256 KB de la anotación last-applied del apply clásico.
       - ServerSideApply=true

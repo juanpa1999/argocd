@@ -10,7 +10,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "6"
 spec:
-  project: default
+  project: monitoring
   sources:
     - repoURL: https://grafana-community.github.io/helm-charts
       chart: loki
@@ -29,5 +29,3 @@ spec:
     automated:
       prune: true
       selfHeal: true
-    syncOptions:
-      - CreateNamespace=true

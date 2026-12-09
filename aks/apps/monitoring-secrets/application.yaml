@@ -1,0 +1,38 @@
+# ServiceAccount federado + SecretStore azure-keyvault en "monitoring" (chart
+# app-secrets >= 0.2.0 con sus ExternalSecrets apagados). Lo usa el ExternalSecret
+# de Grafana (extraObjects en aks/apps/grafana/values.yaml).
+# Wave 4: antes de Grafana (5). El federated credential que confía en
+# system:serviceaccount:monitoring:eso-keyvault lo crea Terraform
+# (azurerm_federated_identity_credential.eso_monitoring en terraform/azure/application).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring-secrets
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "4"
+spec:
+  project: monitoring
+  sources:
+    - repoURL: https://juanpa1999.github.io/helm-chart
+      chart: app-secrets
+      targetRevision: 0.2.0
+      helm:
+        releaseName: monitoring-secrets
+        valueFiles:
+          - $values/aks/global-values.yaml
+          - $values/aks/apps/monitoring-secrets/values.yaml
+    - repoURL: https://github.com/juanpa1999/argocd.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      # Por si el dry-run corre antes de que existan las CRDs de ESO.
+      - SkipDryRunOnMissingResource=true
+      - ServerSideApply=true

@@ -1,0 +1,8 @@
+# Overrides del chart app-secrets para el namespace monitoring: solo
+# ServiceAccount (eso-keyvault) + SecretStore (azure-keyvault). Los ExternalSecret
+# los declara cada app (Grafana en sus extraObjects).
+# tenantId / esoClientId / keyVaultUrl salen de ../../global-values.yaml.
+db:
+  enabled: false
+dockerRegistry:
+  enabled: false

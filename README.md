@@ -78,6 +78,51 @@ The target cluster is **k3s / k3d**, with **Traefik** as ingress controller
 - `root.yaml` only reads `apps/*/application.yaml` (`directory.include`), so the
   `values.yaml` files are never applied as manifests.
 
+## AKS (`aks/`): namespaces and AppProjects
+
+On AKS, `root` is installed by Terraform (`terraform/azure/argocd`) and reads
+`aks/apps/*/application.yaml`. Namespaces and ArgoCD projects are declared, not
+created on the fly:
+
+- `aks/apps/cluster-config` (wave **-4**, project `default`) applies
+  `aks/cluster-config/`:
+  - `namespaces.yaml`: `traefik`, `cert-manager`, `external-secrets`, `app`
+    (Pod Security `enforce: baseline`, `warn/audit: restricted`) and `monitoring`
+    (`enforce: privileged` because of node-exporter, `warn/audit: baseline`). All
+    with `Delete=false`: pruning never deletes a namespace.
+  - `projects.yaml`: `platform` (Traefik, cert-manager, ESO, cluster-issuers),
+    `apps` (`app` namespace only, own repos only, **no** cluster-scoped resources)
+    and `monitoring`. Each project whitelists only the cluster-scoped kinds its
+    pinned charts render.
+- No Application uses `CreateNamespace=true` anymore.
+
+| Project | Namespace(s) | Applications |
+|---|---|---|
+| `platform` | `traefik`, `cert-manager`, `external-secrets`, `argocd` | traefik, cert-manager, external-secrets, cluster-issuers, argocd-ingress |
+| `apps` | `app` | app-secrets, db, backend, frontend, ingress |
+| `monitoring` | `monitoring` | monitoring-secrets, prometheus, grafana, loki, alloy |
+
+Key Vault access per namespace: `app-secrets` (chart `app-secrets`) in `app` and
+`monitoring-secrets` (same chart, ExternalSecrets disabled) in `monitoring` each
+create the `eso-keyvault` ServiceAccount + `azure-keyvault` SecretStore. Each
+namespace needs its own federated credential in `terraform/azure/application`
+(`eso` and `eso_monitoring`). Adding a namespace = Namespace here + destination in
+a project + a federated credential in Terraform.
+
+Public UIs (Traefik + cert-manager HTTP-01, http→https redirect, local `admin`
+login, **no SSO**). Each host needs an A record → `ingress_public_ip`. They start on
+`letsencrypt-staging`; switch to `letsencrypt-prod` with a commit once the
+Certificate is `READY=True`.
+
+| Host | Where |
+|---|---|
+| `argocd.pablodevops.store` | `aks/argocd-ingress/ingress.yaml` (Application `argocd-ingress`, wave 3; `platform` may deploy to `argocd` but can't create `Application`/`AppProject` there) |
+| `grafana.pablodevops.store` | `aks/apps/grafana/values.yaml` (`ingress` + redirect in `extraObjects`) |
+
+**Upgrading a chart** that adds a new cluster-scoped kind fails the sync with
+`resource X is not permitted in project Y`: add the kind to the project's
+`clusterResourceWhitelist`.
+
 ## Requirements
 
 - A k3s / k3d cluster with Traefik enabled and `kubectl` pointing at it.

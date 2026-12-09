@@ -1,7 +1,8 @@
 # Chart ingress desde el Helm repo publicado (versión fija) + overrides de ./values.yaml.
 # Wave 3: al final, cuando ya existen back-service y front-service.
-# Incluye el Certificate de pablodevops.store (cert-manager); los ClusterIssuers y
-# Traefik los instala Terraform (terraform/azure/application).
+# Incluye el Certificate de pablodevops.store (cert-manager); Traefik (wave -3) y los
+# ClusterIssuers (wave -2) los despliega ArgoCD desde aks/apps/traefik y
+# aks/apps/cluster-issuers. Terraform solo crea la IP pública (application/traefik.tf).
 # releaseName debe seguir siendo "ingress": las anotaciones de Middleware de Traefik
 # se arman como <namespace>-<release>-<middleware> (app-ingress-strip-api).
 apiVersion: argoproj.io/v1alpha1
@@ -12,7 +13,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "3"
 spec:
-  project: default
+  project: apps
   sources:
     - repoURL: https://juanpa1999.github.io/helm-chart
       chart: ingress
@@ -31,5 +32,3 @@ spec:
     automated:
       prune: true
       selfHeal: true
-    syncOptions:
-      - CreateNamespace=true

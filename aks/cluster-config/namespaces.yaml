@@ -1,0 +1,74 @@
+# Namespaces del cluster AKS, declarados (antes los creaba CreateNamespace=true de
+# la primera Application que sincronizaba, sin labels). Los aplica la Application
+# cluster-config (wave -4), antes que cualquier otra.
+#
+# Pod Security Admission:
+#   enforce = lo que se rechaza; warn/audit = aviso de lo que rompería el nivel
+#   siguiente, para ir endureciendo sin romper.
+#   - baseline: prohíbe hostNetwork/hostPID/hostPath/privileged/capabilities extra.
+#   - monitoring queda en privileged: node-exporter (chart prometheus) necesita
+#     hostNetwork + hostPID + hostPath para leer métricas del nodo.
+#
+# Delete=false: si se borra/poda la Application cluster-config, ArgoCD NO borra
+# el namespace (borrarlo borraría todo lo que hay dentro, PVC de Postgres incluido).
+#
+# El namespace argocd lo crea Terraform (terraform/azure/argocd), no se gestiona aquí.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: traefik
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false
+  labels:
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cert-manager
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false
+  labels:
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: external-secrets
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false
+  labels:
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted
+---
+# app: db, backend, frontend, ingress, app-secrets (+ pods del solver HTTP-01 de
+# cert-manager). El nombre está atado al federated credential de ESO
+# (var.app_namespace en terraform/azure/application).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: app
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false
+  labels:
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted
+---
+# monitoring: prometheus, grafana, loki, alloy, monitoring-secrets. Atado al
+# segundo federated credential de ESO (var.monitoring_namespace).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false
+  labels:
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/warn: baseline
+    pod-security.kubernetes.io/audit: baseline

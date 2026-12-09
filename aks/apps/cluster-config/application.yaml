@@ -1,0 +1,26 @@
+# Namespaces (con labels de Pod Security) + AppProjects de aks/cluster-config/.
+# Wave -4: antes que todo; el resto de Applications ya no usa CreateNamespace y
+# referencia los projects platform / apps / monitoring.
+# Project "default": es la que crea los AppProjects, no puede vivir en uno de ellos.
+# Sin finalizer resources-finalizer y con Delete=false en los Namespace: borrar
+# esta Application no borra ningún namespace.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cluster-config
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-4"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/juanpa1999/argocd.git
+    targetRevision: main
+    path: aks/cluster-config
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

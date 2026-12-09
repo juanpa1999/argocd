@@ -10,7 +10,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "-2"
 spec:
-  project: default
+  project: platform
   sources:
     - repoURL: https://juanpa1999.github.io/helm-chart
       chart: cluster-issuers

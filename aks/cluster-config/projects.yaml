@@ -1,0 +1,98 @@
+# AppProjects: cada grupo de Applications solo puede leer de sus repos, desplegar
+# en sus namespaces y crear los recursos cluster-scoped que de verdad necesita
+# (sacados de `helm template` de cada chart con su versión fijada). Si un upgrade
+# de chart agrega otro recurso cluster-scoped, el sync falla con
+# "resource X is not permitted in project Y": agrégalo aquí.
+#
+# root y cluster-config siguen en el project "default" (crean Applications y estos
+# mismos AppProjects).
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+spec:
+  description: Controladores de cluster (Traefik, cert-manager, External Secrets Operator), ClusterIssuers y la exposición de ArgoCD.
+  sourceRepos:
+    - https://traefik.github.io/charts
+    - https://charts.jetstack.io
+    - https://charts.external-secrets.io
+    - https://juanpa1999.github.io/helm-chart
+    - https://github.com/juanpa1999/argocd.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: traefik
+    - server: https://kubernetes.default.svc
+      namespace: cert-manager
+    - server: https://kubernetes.default.svc
+      namespace: external-secrets
+    # Solo para argocd-ingress (Ingress/Certificate/Middleware de la UI). El
+    # namespace y ArgoCD en sí los gestiona Terraform.
+    - server: https://kubernetes.default.svc
+      namespace: argocd
+  clusterResourceWhitelist:
+    - group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+    - group: admissionregistration.k8s.io
+      kind: MutatingWebhookConfiguration
+    - group: admissionregistration.k8s.io
+      kind: ValidatingWebhookConfiguration
+    - group: networking.k8s.io
+      kind: IngressClass
+    - group: cert-manager.io
+      kind: ClusterIssuer
+  # Con argocd como destino, impide que una app de este project cree
+  # Applications/AppProjects (escalada al project default).
+  namespaceResourceBlacklist:
+    - group: argoproj.io
+      kind: Application
+    - group: argoproj.io
+      kind: AppProject
+    - group: argoproj.io
+      kind: ApplicationSet
+---
+# La app: sin ningún recurso cluster-scoped (ni siquiera Namespace) y solo desde
+# los dos repos propios.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: apps
+  namespace: argocd
+spec:
+  description: Aplicación (db, backend, frontend, ingress) y sus secrets.
+  sourceRepos:
+    - https://juanpa1999.github.io/helm-chart
+    - https://github.com/juanpa1999/argocd.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: app
+  clusterResourceWhitelist: []
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: monitoring
+  namespace: argocd
+spec:
+  description: Observabilidad (Prometheus, Grafana, Loki, Alloy) y su SecretStore.
+  sourceRepos:
+    - https://prometheus-community.github.io/helm-charts
+    - https://grafana-community.github.io/helm-charts
+    - https://grafana.github.io/helm-charts
+    - https://juanpa1999.github.io/helm-chart
+    - https://github.com/juanpa1999/argocd.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: monitoring
+  clusterResourceWhitelist:
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+    # CRD PodLogs del chart alloy.
+    - group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
