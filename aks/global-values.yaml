@@ -19,7 +19,7 @@ global:
     # vaultUrl del SecretStore (app-secrets).
     keyVaultUrl: "https://kv-pablodevops-sandbox.vault.azure.net/"
     # Client ID de la identidad de ESO -> anotación del ServiceAccount eso-keyvault.
-    esoClientId: "13d05325-8e2c-4798-96fa-84b94ab7f31f"
+    esoClientId: "8250525c-37a8-4456-bdfb-129c65b517b1"
     # RG donde vive la IP pública del ingress (el de bootstrap, no el MC_*) -> traefik.
     resourceGroup: "rg-pablodevops-sandbox"
     # Nombre de la IP pública estática -> traefik (azure-pip-name).
