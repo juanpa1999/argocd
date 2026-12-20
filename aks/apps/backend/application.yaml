@@ -1,6 +1,6 @@
 # Chart backend desde el Helm repo publicado (siempre la última versión, igual que
 # apps/ local) + overrides de ./values.yaml.
-# Wave 1: después de la DB. El Job de migración (hook post-install/post-upgrade)
+# Wave 3: después de la DB (2). El Job de migración (hook post-install/post-upgrade)
 # ArgoCD lo corre como PostSync.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -8,7 +8,7 @@ metadata:
   name: backend
   namespace: argocd
   annotations:
-    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/sync-wave: "3"
 spec:
   project: apps
   sources:

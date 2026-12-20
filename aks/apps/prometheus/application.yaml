@@ -1,8 +1,8 @@
 # Prometheus (chart upstream prometheus-community/prometheus, versión fija) +
 # overrides de ./values.yaml. Incluye server + kube-state-metrics + node-exporter;
 # alertmanager y pushgateway apagados (nodo único Standard_B2s, ver values.yaml).
-# Wave 4: después de la app (db 0 … ingress 3), así un problema de monitoreo
-# nunca bloquea el despliegue de la aplicación.
+# Wave 0: monitoreo ANTES de la app (db 2 … ingress 5), así si la app falla
+# Prometheus/Grafana ya están arriba para diagnosticarla.
 # Namespace propio "monitoring": no necesita secrets de Key Vault.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -10,7 +10,7 @@ metadata:
   name: prometheus
   namespace: argocd
   annotations:
-    argocd.argoproj.io/sync-wave: "4"
+    argocd.argoproj.io/sync-wave: "0"
 spec:
   project: monitoring
   sources:

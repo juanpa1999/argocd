@@ -1,13 +1,13 @@
 # Chart db desde el Helm repo publicado (siempre la última versión, igual que
 # apps/ local) + overrides de ./values.yaml.
-# Wave 0: primero la base de datos.
+# Wave 2: primera de la app (después de plataforma y monitoreo).
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: db
   namespace: argocd
   annotations:
-    argocd.argoproj.io/sync-wave: "0"
+    argocd.argoproj.io/sync-wave: "2"
 spec:
   project: apps
   sources:

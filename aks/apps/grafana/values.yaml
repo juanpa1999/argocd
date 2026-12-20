@@ -411,7 +411,7 @@ dashboards:
 
 # ExternalSecret -> Secret grafana-admin (admin-user / admin-password) usando el
 # SecretStore azure-keyvault del namespace "monitoring" (Application
-# monitoring-secrets, wave 4).
+# monitoring-secrets, wave -2).
 # El chart pasa extraObjects por `tpl`: las llaves de la plantilla de ESO van
 # escapadas ({{ "{{" }} … {{ "}}" }}) para que Helm las deje literales.
 # Campos con default del CRD declarados explícitamente para evitar drift en ArgoCD.

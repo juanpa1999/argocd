@@ -1,7 +1,8 @@
 # Ingress + Certificate + redirección http->https de la UI de ArgoCD
 # (manifiestos planos de aks/argocd-ingress/). ArgoCD en sí lo instala Terraform
 # (terraform/azure/argocd); esto solo lo expone.
-# Wave 3: después de Traefik/cert-manager (-3) y de los ClusterIssuers (-2).
+# Wave -1: después de Traefik/cert-manager (-3) y de los ClusterIssuers (-2), y ANTES
+# de monitoreo y app: la UI queda publicada aunque la app esté rota.
 # Project platform (incluye el namespace argocd como destino).
 # Prerrequisito: registro A argocd.pablodevops.store -> ingress_public_ip.
 apiVersion: argoproj.io/v1alpha1
@@ -10,7 +11,7 @@ metadata:
   name: argocd-ingress
   namespace: argocd
   annotations:
-    argocd.argoproj.io/sync-wave: "3"
+    argocd.argoproj.io/sync-wave: "-1"
 spec:
   project: platform
   source:

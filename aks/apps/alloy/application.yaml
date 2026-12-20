@@ -1,14 +1,14 @@
 # Grafana Alloy (chart upstream grafana/alloy, versión fija) + overrides de ./values.yaml.
 # DaemonSet que lee los logs de todos los pods y los eventos de K8s y los envía a Loki.
 # Reemplaza a Promtail (deprecado).
-# Wave 7: después de Loki, su destino.
+# Wave 1: después de Loki (0), su destino.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: alloy
   namespace: argocd
   annotations:
-    argocd.argoproj.io/sync-wave: "7"
+    argocd.argoproj.io/sync-wave: "1"
 spec:
   project: monitoring
   sources:

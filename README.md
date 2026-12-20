@@ -102,6 +102,20 @@ created on the fly:
 | `apps` | `app` | app-secrets, db, backend, frontend, ingress |
 | `monitoring` | `monitoring` | monitoring-secrets, prometheus, grafana, loki, alloy |
 
+Sync-waves on AKS (`root` waits for each wave to be `Healthy` before the next one).
+Platform, the ArgoCD UI and monitoring go **before** the app, so a broken app never
+blocks access to ArgoCD or Grafana:
+
+| Wave | Applications | Why |
+|---|---|---|
+| -4 | cluster-config | Namespaces + AppProjects used by everything else |
+| -3 | traefik, cert-manager, external-secrets | Operators + CRDs |
+| -2 | cluster-issuers, app-secrets, monitoring-secrets | Need cert-manager / ESO CRDs |
+| -1 | argocd-ingress | ArgoCD UI (needs Traefik + ClusterIssuers) |
+| 0 | prometheus, loki | Monitoring backends |
+| 1 | grafana, alloy | Consume Prometheus/Loki |
+| 2 → 5 | db → backend → frontend → ingress | The app, in dependency order |
+
 Key Vault access per namespace: `app-secrets` (chart `app-secrets`) in `app` and
 `monitoring-secrets` (same chart, ExternalSecrets disabled) in `monitoring` each
 create the `eso-keyvault` ServiceAccount + `azure-keyvault` SecretStore. Each
@@ -116,7 +130,7 @@ Certificate is `READY=True`.
 
 | Host | Where |
 |---|---|
-| `argocd.pablodevops.store` | `aks/argocd-ingress/ingress.yaml` (Application `argocd-ingress`, wave 3; `platform` may deploy to `argocd` but can't create `Application`/`AppProject` there) |
+| `argocd.pablodevops.store` | `aks/argocd-ingress/ingress.yaml` (Application `argocd-ingress`, wave -1; `platform` may deploy to `argocd` but can't create `Application`/`AppProject` there) |
 | `grafana.pablodevops.store` | `aks/apps/grafana/values.yaml` (`ingress` + redirect in `extraObjects`) |
 
 **Upgrading a chart** that adds a new cluster-scoped kind fails the sync with

@@ -1,10 +1,10 @@
 # Grafana (chart upstream grafana-community/grafana, versión fija; el antiguo
 # grafana/grafana está deprecado) + overrides de ./values.yaml.
-# Wave 5: después de Prometheus (su datasource).
+# Wave 1: después de Prometheus y Loki (0, sus datasources).
 #
 # Namespace "monitoring", con el resto del stack de observabilidad. El password de
 # admin sale de Key Vault vía External Secrets usando el SecretStore azure-keyvault
-# que crea monitoring-secrets (wave 4) con el SA eso-keyvault, federado por
+# que crea monitoring-secrets (wave -2) con el SA eso-keyvault, federado por
 # azurerm_federated_identity_credential.eso_monitoring (terraform/azure/application).
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -12,7 +12,7 @@ metadata:
   name: grafana
   namespace: argocd
   annotations:
-    argocd.argoproj.io/sync-wave: "5"
+    argocd.argoproj.io/sync-wave: "1"
 spec:
   project: monitoring
   sources:

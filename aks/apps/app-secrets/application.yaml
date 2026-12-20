@@ -1,7 +1,7 @@
 # ServiceAccount federado + SecretStore + ExternalSecrets (chart propio
 # app-secrets del Helm repo, versión fija) + global-values (tenantId, clientId,
 # vaultUrl) + ./values.yaml.
-# Wave -2: después de external-secrets (-3) y antes de db (0). ArgoCD evalúa la
+# Wave -2: después de external-secrets (-3) y antes de db (2). ArgoCD evalúa la
 # salud de los ExternalSecret, así que esta Application solo queda Healthy
 # cuando db-secret y docker-registry-secret existen. Eso reemplaza el hook
 # wait-for-secrets que bloqueaba el terraform apply.
