@@ -1,5 +1,9 @@
 # Chart ingress desde el Helm repo publicado (versión fija) + overrides de ./values.yaml.
-# Wave 5: al final, cuando ya existen back-service y front-service.
+# Wave -1: junto a argocd-ingress, después de Traefik (-3) y los ClusterIssuers (-2).
+# No necesita back-service/front-service para existir (Traefik enruta en cuanto
+# aparecen): así el Certificate se emite temprano y un fallo de la app no lo bloquea.
+# Ojo: si el DNS no apunta a ingress_public_ip, el Certificate queda Progressing y
+# bloquea las waves siguientes (monitoreo y app).
 # Incluye el Certificate de pablodevops.store (cert-manager); Traefik (wave -3) y los
 # ClusterIssuers (wave -2) los despliega ArgoCD desde aks/apps/traefik y
 # aks/apps/cluster-issuers. Terraform solo crea la IP pública (application/traefik.tf).
@@ -11,7 +15,7 @@ metadata:
   name: ingress
   namespace: argocd
   annotations:
-    argocd.argoproj.io/sync-wave: "5"
+    argocd.argoproj.io/sync-wave: "-1"
 spec:
   project: apps
   sources:

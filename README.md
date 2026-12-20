@@ -111,10 +111,14 @@ blocks access to ArgoCD or Grafana:
 | -4 | cluster-config | Namespaces + AppProjects used by everything else |
 | -3 | traefik, cert-manager, external-secrets | Operators + CRDs |
 | -2 | cluster-issuers, app-secrets, monitoring-secrets | Need cert-manager / ESO CRDs |
-| -1 | argocd-ingress | ArgoCD UI (needs Traefik + ClusterIssuers) |
+| -1 | argocd-ingress, ingress | Ingresses + Certificates (need Traefik + ClusterIssuers, not the app's Services) |
 | 0 | prometheus, loki | Monitoring backends |
 | 1 | grafana, alloy | Consume Prometheus/Loki |
-| 2 → 5 | db → backend → frontend → ingress | The app, in dependency order |
+| 2 → 4 | db → backend → frontend | The app, in dependency order |
+
+Prerequisite: the A records of `pablodevops.store`, `argocd.` and `grafana.` must
+point to `ingress_public_ip` **before** syncing. Otherwise the wave -1 Certificates
+stay `Progressing` and block every later wave.
 
 Key Vault access per namespace: `app-secrets` (chart `app-secrets`) in `app` and
 `monitoring-secrets` (same chart, ExternalSecrets disabled) in `monitoring` each
