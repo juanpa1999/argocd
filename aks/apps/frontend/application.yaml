@@ -1,4 +1,5 @@
-# Chart frontend desde el Helm repo publicado (versión fija) + overrides de ./values.yaml.
+# Chart frontend desde el Helm repo publicado (siempre la última versión, igual que
+# apps/ local) + overrides de ./values.yaml.
 # Wave 2: después del backend.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -12,7 +13,7 @@ spec:
   sources:
     - repoURL: https://juanpa1999.github.io/helm-chart
       chart: frontend
-      targetRevision: 0.2.6
+      targetRevision: "*" # última versión publicada (semver, sin pre-releases)
       helm:
         releaseName: frontend
         valueFiles:

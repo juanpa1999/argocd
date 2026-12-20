@@ -1,4 +1,5 @@
-# Chart db desde el Helm repo publicado (versión fija) + overrides de ./values.yaml.
+# Chart db desde el Helm repo publicado (siempre la última versión, igual que
+# apps/ local) + overrides de ./values.yaml.
 # Wave 0: primero la base de datos.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -12,7 +13,7 @@ spec:
   sources:
     - repoURL: https://juanpa1999.github.io/helm-chart
       chart: db
-      targetRevision: 0.1.2
+      targetRevision: "*" # última versión publicada (semver, sin pre-releases)
       helm:
         releaseName: db
         valueFiles:
