@@ -4,3 +4,11 @@ crds:
   # helm.sh/resource-policy: keep en las CRDs: aunque se borre el release, no se
   # borran las CRDs (ni con ellas todos los Certificate del cluster).
   keep: true
+
+# Leader election (Roles/RoleBindings + Leases del controller y el cainjector) en el
+# namespace propio. El default del chart es kube-system, que NO es destino del
+# AppProject platform: ArgoCD rechazaría el sync ("namespace kube-system is not
+# permitted in project platform"). Se mezcla con el `global:` de global-values.yaml.
+global:
+  leaderElection:
+    namespace: cert-manager
