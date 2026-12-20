@@ -17,7 +17,7 @@ spec:
   sources:
     - repoURL: https://juanpa1999.github.io/helm-chart
       chart: ingress
-      targetRevision: 0.2.0
+      targetRevision: 0.2.1
       helm:
         releaseName: ingress
         valueFiles:

@@ -16,7 +16,7 @@ spec:
   sources:
     - repoURL: https://juanpa1999.github.io/helm-chart
       chart: app-secrets
-      targetRevision: 0.2.0
+      targetRevision: 0.2.1
       helm:
         releaseName: monitoring-secrets
         valueFiles:

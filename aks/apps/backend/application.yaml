@@ -13,7 +13,7 @@ spec:
   sources:
     - repoURL: https://juanpa1999.github.io/helm-chart
       chart: backend
-      targetRevision: 0.3.4
+      targetRevision: 0.3.6
       helm:
         releaseName: backend
         valueFiles:

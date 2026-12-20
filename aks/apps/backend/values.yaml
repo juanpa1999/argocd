@@ -1,5 +1,6 @@
 # Overrides para AKS sobre los defaults del chart backend.
-# DB_PASSWORD sale de db-secret (chart secrets, wave -1).
+# DB_PASSWORD sale de db-secret (Application app-secrets, wave -2).
+# resources: los del chart (medidos en k3d), igual que en apps/ local.
 image:
   tag: latest   # fija un tag real: ArgoCD no redespliega si el tag no cambia en git
 

@@ -1,5 +1,8 @@
 # Overrides para AKS sobre los defaults del chart frontend.
-# docker-registry-secret sale del chart secrets (wave -1).
+# docker-registry-secret sale de la Application app-secrets (wave -2).
+# resources: los del chart (requests 512Mi, por el `npm start` de la imagen), igual
+# que en apps/ local. Si el pod queda Pending por memoria en el nodo único, baja
+# aquí resources.requests.memory.
 image:
   tag: latest   # fija un tag real: ArgoCD no redespliega si el tag no cambia en git
 
