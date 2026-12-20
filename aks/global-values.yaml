@@ -15,14 +15,14 @@
 global:
   azure:
     # tenantId del SecretStore (app-secrets).
-    tenantId: "TU_TENANT_ID"
+    tenantId: "97254512-0c8c-4022-8f84-a4b2a31b5753"
     # vaultUrl del SecretStore (app-secrets).
-    keyVaultUrl: "https://TU_KEY_VAULT.vault.azure.net/"
+    keyVaultUrl: "https://kv-pablodevops-sandbox.vault.azure.net/"
     # Client ID de la identidad de ESO -> anotación del ServiceAccount eso-keyvault.
-    esoClientId: "TU_ESO_CLIENT_ID"
+    esoClientId: "13d05325-8e2c-4798-96fa-84b94ab7f31f"
     # RG donde vive la IP pública del ingress (el de bootstrap, no el MC_*) -> traefik.
-    resourceGroup: "TU_RESOURCE_GROUP"
+    resourceGroup: "rg-pablodevops-sandbox"
     # Nombre de la IP pública estática -> traefik (azure-pip-name).
-    ingressPublicIpName: "TU_PIP_NAME"
+    ingressPublicIpName: "pip-pablodevops-sandbox-ingress"
   # Email de la cuenta ACME de Let's Encrypt -> cluster-issuers.
-  letsencryptEmail: "TU_EMAIL"
+  letsencryptEmail: "jpcc141999@gmail.com"
